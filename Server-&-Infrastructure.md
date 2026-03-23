@@ -26,12 +26,13 @@ erDiagram
     User ||--o{ Location : "contributed"
     User ||--o{ Review : "authored"
     User ||--o{ Notice : "published"
-    User ||--o{ Image : "uploaded"
+    User ||--o{ Image : "uploaded (OwnerID)"
+    User ||--o{ Image : "biopics (polymorphic)"
     
     Location ||--o{ Review : "has many"
-    Location ||--o{ Image : "has many"
-    Review ||--o{ Image : "contains"
-    Notice ||--o{ Image : "contains"
+    Location ||--o{ Image : "polymorphic"
+    Review ||--o{ Image : "polymorphic"
+    Notice ||--o{ Image : "polymorphic"
 
     User {
         uuid user_id PK
@@ -39,7 +40,10 @@ erDiagram
         string password
         bool is_verified
         bool profile_pic
+        string verification_token
         int role
+        timestamp created_at
+        timestamp updated_at
         timestamp deleted_at
     }
 
@@ -69,38 +73,60 @@ erDiagram
 
     Location {
         uuid location_id PK
-        uuid user_id FK
+        uuid contributed_by FK
         string name
+        string description
+        float32 latitude
+        float32 longitude
+        string location_type
         string status
-        float rating
-        int review_count
+        float32 average_rating
+        int64 review_count
+        string tag
+        string contact
+        string time
+        timestamp created_at
+        timestamp updated_at
         timestamp deleted_at
     }
 
     Review {
         uuid review_id PK
         uuid location_id FK
-        uuid user_id FK
+        uuid contributed_by FK
+        string description
+        int8 rating
         string status
-        bool flagged_by_bot
+        timestamp created_at
+        timestamp updated_at
         timestamp deleted_at
     }
 
     Notice {
         uuid notice_id PK
-        uuid user_id FK
+        uuid contributed_by FK
+        string entity
         string title
+        string description
         string body
-        string cover_pic
+        string location
+        timestamp event_time
+        timestamp event_end_time
+        timestamp created_at
+        timestamp updated_at
         timestamp deleted_at
     }
 
     Image {
         uuid image_id PK
+        uuid owner_id FK
         uuid parent_asset_id FK
         string parent_asset_type
         string status
         string path
+        bool submitted
+        timestamp created_at
+        timestamp updated_at
         timestamp deleted_at
     }
 
